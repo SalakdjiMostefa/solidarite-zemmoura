@@ -34,7 +34,9 @@ export default function Don({ lang = 'fr' }: { lang?: Lang }) {
   const [libre, setLibre] = useState('');
   const [ref, setRef] = useState('DON-ZEMMOURA');
   const [qr, setQr] = useState('');
-  const [mode, setMode] = useState<'virement' | 'cb'>('virement');
+  const [qrCarte, setQrCarte] = useState('');
+  // HelloAsso (carte) par défaut quand un lien est renseigné ; sinon virement (voir modeAffiche)
+  const [mode, setMode] = useState<'virement' | 'cb'>('cb');
 
   useEffect(() => {
     const p = new URLSearchParams(location.search);
@@ -92,6 +94,14 @@ export default function Don({ lang = 'fr' }: { lang?: Lang }) {
   const helloAssoUrl = settings.helloAssoUrl?.trim() || DEFAULT_BANK.helloAssoUrl;
   const carteActive = Boolean(helloAssoUrl);
   const modeAffiche = carteActive ? mode : 'virement';
+
+  // QR du lien HelloAsso : pour payer depuis son téléphone quand on est sur ordinateur
+  useEffect(() => {
+    if (!helloAssoUrl) return setQrCarte('');
+    QRCode.toString(helloAssoUrl, { type: 'svg', errorCorrectionLevel: 'M', margin: 1, color: { dark: '#231B16', light: '#FFFFFF' } })
+      .then(setQrCarte)
+      .catch(() => setQrCarte(''));
+  }, [helloAssoUrl]);
 
   return (
     <div class="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_380px]">
@@ -173,20 +183,6 @@ export default function Don({ lang = 'fr' }: { lang?: Lang }) {
           <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
             <button
               type="button"
-              onClick={() => setMode('virement')}
-              class={`flex flex-col rounded-xl border p-4 text-start transition ${
-                mode === 'virement' ? 'border-emerald-fonce bg-emerald-fonce/5 shadow-sm' : 'border-sable bg-white hover:border-encre/40'
-              }`}
-            >
-              <div class="flex items-center justify-between">
-                <span class="font-semibold text-encre">{t.parVirement}</span>
-                <span class={`h-4 w-4 rounded-full border-2 ${mode === 'virement' ? 'border-emerald-fonce bg-emerald-fonce' : 'border-sable'}`} />
-              </div>
-              <span class="mt-1 text-xs text-encre/70">{t.parVirementDesc}</span>
-            </button>
-
-            <button
-              type="button"
               onClick={() => setMode('cb')}
               class={`flex flex-col rounded-xl border p-4 text-start transition ${
                 mode === 'cb' ? 'border-emerald-fonce bg-emerald-fonce/5 shadow-sm' : 'border-sable bg-white hover:border-encre/40'
@@ -198,23 +194,46 @@ export default function Don({ lang = 'fr' }: { lang?: Lang }) {
               </div>
               <span class="mt-1 text-xs text-encre/70">{t.parCarteDesc}</span>
             </button>
+
+            <button
+              type="button"
+              onClick={() => setMode('virement')}
+              class={`flex flex-col rounded-xl border p-4 text-start transition ${
+                mode === 'virement' ? 'border-emerald-fonce bg-emerald-fonce/5 shadow-sm' : 'border-sable bg-white hover:border-encre/40'
+              }`}
+            >
+              <div class="flex items-center justify-between">
+                <span class="font-semibold text-encre">{t.parVirement}</span>
+                <span class={`h-4 w-4 rounded-full border-2 ${mode === 'virement' ? 'border-emerald-fonce bg-emerald-fonce' : 'border-sable'}`} />
+              </div>
+              <span class="mt-1 text-xs text-encre/70">{t.parVirementDesc}</span>
+            </button>
           </div>
           )}
 
           {modeAffiche === 'cb' ? (
             <div class="mt-6 rounded-2xl border border-emerald-fonce/20 bg-pierre/60 p-5 text-center">
-              <p class="font-medium text-encre sm:text-lg">
-                {formatEuro(montant)} · {actions.find((a) => a.ref === ref)?.label ?? ref}
-              </p>
-              <p class="mt-2 text-sm text-encre/75">{t.helloAssoInfo}</p>
+              <p class="text-sm text-encre/75">{t.helloAssoInfo}</p>
               <a
                 href={helloAssoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="btn btn-don mx-auto mt-5 inline-flex text-base"
+                class="btn btn-don mx-auto mt-5 inline-flex max-w-full whitespace-normal text-center text-base"
               >
-                {t.donnerParCarte(formatEuro(montant))} ↗
+                {t.donnerParCarte} ↗
               </a>
+              {qrCarte && (
+                <div class="mt-6 border-t border-emerald-fonce/15 pt-5">
+                  <p class="font-medium text-encre">{t.qrCarteTitre}</p>
+                  <p class="mx-auto mt-1 max-w-sm text-sm text-encre/70">{t.qrCarteTexte}</p>
+                  <div
+                    class="mx-auto mt-3 w-full max-w-[200px] rounded-xl border border-sable bg-white p-2 [&>svg]:h-auto [&>svg]:w-full"
+                    role="img"
+                    aria-label="QR code HelloAsso"
+                    dangerouslySetInnerHTML={{ __html: qrCarte }}
+                  />
+                </div>
+              )}
             </div>
           ) : (
             <div class={carteActive ? 'mt-6' : 'mt-3'}>
@@ -254,7 +273,22 @@ export default function Don({ lang = 'fr' }: { lang?: Lang }) {
             {carteActive && <p class="mt-3 rounded-lg bg-safran-clair/40 p-2 text-xs font-medium text-encre/80">{t.aideMobile}</p>}
           </div>
         )}
-        <FormDeclaration montant={montant} reference={ref} lang={lang} />
+        {modeAffiche === 'cb' ? (
+          qrCarte && (
+            <div class="carte p-5 text-center">
+              <h2 class="text-xl font-medium">{t.qrCarteTitre}</h2>
+              <p class="mt-1 text-sm text-encre/75">{t.qrCarteTexte}</p>
+              <div
+                class="mx-auto mt-4 w-full max-w-[220px] rounded-xl border border-sable bg-white p-2 [&>svg]:h-auto [&>svg]:w-full"
+                role="img"
+                aria-label="QR code HelloAsso"
+                dangerouslySetInnerHTML={{ __html: qrCarte }}
+              />
+            </div>
+          )
+        ) : (
+          <FormDeclaration montant={montant} reference={ref} lang={lang} />
+        )}
       </aside>
     </div>
   );
