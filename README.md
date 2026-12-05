@@ -55,7 +55,6 @@ Ouvrez http://localhost:4321. Le site s'affiche en mode démo.
 | `npm run dev` | Serveur de développement avec rechargement automatique |
 | `npm run build` | Vérification TypeScript + construction du site dans `dist/` |
 | `npm run preview` | Affiche le site construit (comme en production) |
-| `npm run seed` | Remplit Firestore avec les données d'exemple |
 | `npm run deploy` | Construit puis déploie sur Firebase |
 
 ## 3. Créer le projet Firebase
@@ -127,17 +126,10 @@ PUBLIC_CONTACT_FACEBOOK=https://www.facebook.com/...
 
 Les coordonnées bancaires et les contacts du `.env` sont des valeurs par défaut. Une fois en ligne, un superadmin peut les modifier depuis **/admin > Réglages**, sans redéployer. Ce point concerne la page Don ; les pages Contact et Aide lisent le `.env` au moment du build.
 
-## 6. Remplir la base et créer le premier superadmin
+## 6. Premier superadmin
 
-1. **Créer votre compte** : Console Firebase > *Authentication > Utilisateurs > Ajouter un utilisateur*. Saisissez votre email et un mot de passe, puis **copiez l'UID** affiché.
-2. **Clé de service** (uniquement pour le script) : *Paramètres du projet > Comptes de service > Générer une nouvelle clé privée*. Enregistrez le fichier sous `service-account.json` à la racine du projet.
-3. Lancez le script, en remplaçant `VOTRE_UID` par l'UID copié :
-
-```bash
-npm run seed -- --superadmin=VOTRE_UID
-```
-
-Le script crée 6 événements d'exemple, les chiffres clés et les réglages. Il donne aussi le rôle **superadmin** à votre compte.
+La base est déjà remplie et le premier superadmin existe (fait le 29/10/2026).
+Le script de remplissage initial `scripts/seed.ts` a été retiré du projet pour ne jamais écraser les données en ligne ; il reste récupérable dans l'historique Git (commit 73effbb).
 Ensuite, les autres membres sont ajoutés directement depuis **/admin > Équipe**.
 
 > Sans le script, vous pouvez créer à la main dans Firestore un document `admins/VOTRE_UID` avec les champs `email` (texte) et `role` = `superadmin` (texte).
@@ -175,10 +167,6 @@ firebase deploy --only hosting
 ├── firestore.indexes.json
 ├── .env.example
 ├── public/                 # logo (images/logo.png), photos, favicon, icônes PWA, og-image
-├── scripts/
-│   ├── seed.ts             # données d'exemple + premier superadmin
-│   ├── test-calendrier.ts  # vérifie les dates (hégire, jours fériés)
-│   └── generer-icones.mjs  # régénère favicon, icônes et og-image depuis public/images/logo.png
 └── src/
     ├── config/site.ts      # configuration centrale (nom, contacts, banque, nav)
     ├── i18n/               # traductions FR / AR (tous les textes du site public)
@@ -209,11 +197,6 @@ Un lien discret **🔒 Espace admin** se trouve en bas de chaque page, dans le p
 - Il affiche la date du jour en grégorien et en hégire, puis le compte à rebours vers le prochain événement de l'association, la prochaine fête musulmane et le prochain jour férié en France.
 - Les fêtes suivies sont : nouvel an de l'hégire, Achoura, Mawlid, Isra wal Miraj, Ramadan, Laylat al-Qadr, Aïd al-Fitr, Arafat et Aïd al-Adha.
 - Les calculs sont dans `src/lib/calendrier.ts`. Les dates de l'hégire suivent le calendrier Umm al-Qura et peuvent différer d'un jour de l'observation locale de la lune.
-- Pour vérifier les calculs :
-
-```bash
-npx tsx scripts/test-calendrier.ts
-```
 
 ### Points techniques
 

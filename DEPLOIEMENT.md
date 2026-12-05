@@ -116,7 +116,7 @@ Ouvre **http://localhost:4321** dans ton navigateur. Chaque fois que tu enregist
 | Nom de l'association, n° RNA, adresse, « réalisé par » | `src/config/site.ts` |
 | IBAN, BIC, téléphones, e-mail, Facebook, YouTube, TikTok | `.env` (puis redéployer) |
 | Couleurs, polices, styles généraux | `src/styles/global.css` |
-| Logo | Remplacer `public/images/logo.png`, puis `node scripts/generer-icones.mjs` |
+| Logo | Remplacer `public/images/logo.png` ainsi que `public/favicon.png`, `public/icons/*` et `public/og-image.png` |
 | Photos du foot / des événements d'exemple | `public/images/foot/`, `public/images/evenements/` |
 | Mise en page d'une page | `src/views/` (une page = un fichier, utilisé en FR et en AR) |
 | Événements, chiffres clés, montants des dons, thème | **Espace admin** (pas le code) |
@@ -261,7 +261,7 @@ Le guide pour les bénévoles (publier un événement, ajouter des photos…) es
 - Les événements, chiffres et réglages **en ligne** sont dans **Firestore**. On les gère dans l'admin.
 - Le fichier `src/lib/demo-data.ts` ne sert **qu'au tout premier remplissage** de la base (déjà fait le 29/10/2026).
 
-> ⚠️ **Ne relance pas `npm run seed`.** Ce script **réécrit** les événements d'exemple, les chiffres clés et les réglages : il écraserait les modifications faites dans l'admin.
+> Le script de remplissage initial (`seed`) a été retiré du projet le 05/12/2026 pour qu'il ne puisse plus écraser les données en ligne par erreur. Il reste récupérables dans l'historique Git (commit 73effbb).
 
 **Voir ou corriger les données à la main** (en cas de besoin) : console Firebase → **Firestore Database** → collections `events`, `stats`, `settings`, `admins`, `volunteers`, `donations_declared`.
 
@@ -364,8 +364,6 @@ Puis **recrée le fichier `.env`** : copie `.env.example` en `.env` et remplis l
 | Voir le projet Firebase actif | `npx firebase use` |
 | Sauvegarder le code | `git add -A` puis `git commit -m "…"` puis `git push` |
 | Récupérer le code à jour | `git pull` |
-| Régénérer favicon et icônes après changement de logo | `node scripts/generer-icones.mjs` |
-| Vérifier les dates du calendrier | `npx tsx scripts/test-calendrier.ts` |
 
 ---
 

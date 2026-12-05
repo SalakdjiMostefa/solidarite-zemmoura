@@ -8,7 +8,6 @@
     "build": "astro check && astro build",
     "build:fast": "astro build",
     "preview": "astro preview",
-    "seed": "tsx scripts/seed.ts",
     "deploy": "npm run build && firebase deploy"
   },
   "dependencies": {
@@ -29,10 +28,7 @@
     "@astrojs/check": "^0.9.12",
     "@types/node": "^26.6.6",
     "@types/qrcode": "^1.5.6",
-    "dotenv": "^18.0.9",
-    "firebase-admin": "^14.5.0",
     "firebase-tools": "^15.34.2",
-    "tsx": "^4.23.15",
     "typescript": "^5.9.3"
   }
 }
